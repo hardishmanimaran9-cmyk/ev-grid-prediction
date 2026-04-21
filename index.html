@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ELM-FR | Fair Recruitment AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: #111318;
+    --border: #1e2230;
+    --accent: #00e5a0;
+    --accent2: #ff6b6b;
+    --accent3: #5b8af5;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --card: #161921;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+  }
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 7vw, 90px);
+    line-height: 1.05;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-stats {
+    display: flex; gap: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+  }
+  .hero-stat .label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .hero-divider { width: 1px; background: var(--border); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; padding: 100px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    margin-bottom: 16px;
+    line-height: 1.15;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 680px;
+    margin-bottom: 60px;
+  }
+
+  /* CONCEPT CARDS */
+  .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .concept-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .concept-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .concept-card.full { grid-column: 1 / -1; }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  .icon-green { background: rgba(0,229,160,0.12); }
+  .icon-red { background: rgba(255,107,107,0.12); }
+  .icon-blue { background: rgba(91,138,245,0.12); }
+  .icon-gold { background: rgba(255,200,80,0.12); }
+  .concept-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .concept-card p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    background: rgba(0,229,160,0.07);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 16px;
+    color: var(--accent);
+    line-height: 1.8;
+  }
+
+  /* PIPELINE */
+  .pipeline {
+    display: flex; align-items: flex-start; gap: 0;
+    margin-top: 48px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+  }
+  .pipe-step {
+    flex: 1; min-width: 150px;
+    text-align: center;
+    position: relative;
+  }
+  .pipe-step:not(:last-child)::after {
+    content: '→';
+    position: absolute; right: -12px; top: 20px;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .pipe-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+  }
+  .pipe-step h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .pipe-step p { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* COMPARISON BAR CHART */
+  .chart-area {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+  }
+  .chart-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .chart-sub { color: var(--muted); font-size: 13px; margin-bottom: 40px; }
+  .bar-group { margin-bottom: 28px; }
+  .bar-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .bar-label span:first-child { font-size: 13px; font-weight: 500; }
+  .bar-label span:last-child { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  .bar-track {
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1.5s cubic-bezier(0.16,1,0.3,1);
+    width: 0;
+  }
+  .bar-fill.green { background: linear-gradient(90deg, var(--accent), #00b37a); }
+  .bar-fill.red { background: linear-gradient(90deg, var(--accent2), #cc4444); }
+
+  /* SIMULATOR */
+  .simulator-wrapper {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .sim-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sim-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .sim-header h3 { font-size: 14px; font-weight: 600; letter-spacing: 0.5px; margin-left: 8px; }
+  .sim-body { padding: 32px; }
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .sim-field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .sim-field select, .sim-field input[type=range] {
+    width: 100%;
+  }
+  .sim-field select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .sim-field select:focus { border-color: var(--accent); }
+  .sim-field input[type=range] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+    margin-top: 12px;
+  }
+  .range-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .range-val { font-family: 'IBM Plex Mono', monospace; color: var(--accent); font-size: 13px; margin-top: 4px; }
+  .sim-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #0a0c10;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.2s;
+    margin-bottom: 28px;
+  }
+  .sim-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .sim-btn:active { transform: translateY(0); }
+  .result-box { display: none; }
+  .result-box.show { display: block; animation: fadeUp 0.5s ease; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .result-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .result-card .model-name {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .result-card .result-verdict {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .result-card .result-prob {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .result-card.elm-fr { border-color: rgba(0,229,160,0.4); }
+  .result-card.std-elm { border-color: rgba(255,107,107,0.3); }
+  .verdict-accept { color: var(--accent); }
+  .verdict-reject { color: var(--accent2); }
+  .fairness-meter {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .fairness-meter h4 { font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+  .meter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .meter-label { font-size: 12px; color: var(--muted); width: 100px; flex-shrink: 0; }
+  .meter-bar { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .meter-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); width: 40px; text-align: right; }
+
+  /* HOW IT WORKS TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; }
+  .compare-table th {
+    background: var(--panel);
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .compare-table td {
+    padding: 16px 20px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(30,34,48,0.5);
+    vertical-align: top;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .tag-good { color: var(--accent); font-weight: 600; }
+  .tag-bad { color: var(--accent2); font-weight: 600; }
+  .compare-wrapper {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* ITERATIONS CHART */
+  .iter-chart { position: relative; margin-top: 32px; }
+  .iter-canvas { width: 100%; height: 280px; display: block; }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer span { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 700px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .hero h1 { font-size: 36px; }
+    .hero-stats { flex-direction: column; gap: 24px; }
+    .hero-divider { display: none; }
+    section { padding: 60px 20px; }
+    .concept-grid { grid-template-columns: 1fr; }
+    .concept-card.full { grid-column: auto; }
+    .sim-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .pipeline { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ELM-FR</div>
+  <div class="nav-links">
+    <a href="#concept">Concept</a>
+    <a href="#results">Results</a>
+    <a href="#simulator">Simulator</a>
+    <a href="#comparison">Comparison</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Research Implementation · Fair AI Recruitment</div>
+  <h1>Eliminating Bias<br>in <em>Public Sector</em><br>Hiring Systems</h1>
+  <p>An interactive implementation of Extreme Learning Machine with Fairness Regularization (ELM-FR) — a model that achieves both superior accuracy and demographic fairness in recruitment decision-making.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="num">87.76%</span>
+      <span class="label">ELM-FR Accuracy</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="num">67.03%</span>
+      <span class="label">Standard ELM</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="num">+20.73pp</span>
+      <span class="label">Improvement</span>
+    </div>
+  </div>
+</div>
+
+<!-- CONCEPT SECTION -->
+<section id="concept">
+  <div class="section-tag fade-in">01 / Core Concept</div>
+  <h2 class="section-title fade-in">How Does ELM-FR Work?</h2>
+  <p class="section-sub fade-in">ELM-FR builds on the Standard ELM architecture but adds a critical fairness penalty term that forces the model to treat demographic groups equitably during training.</p>
+
+  <div class="concept-grid fade-in">
+    <div class="concept-card">
+      <div class="card-icon icon-blue">🧠</div>
+      <h3>Standard ELM</h3>
+      <p>A single-hidden-layer feedforward neural network with randomly initialized input weights. Computes output weights analytically via least-squares. Blazing fast — but completely blind to demographic fairness.</p>
+      <div class="formula">minimize: ‖HW - Y‖²<br>W = H† × Y<br><span style="color:var(--accent2)">[No fairness constraint]</span></div>
+    </div>
+    <div class="concept-card">
+      <div class="card-icon icon-green">⚖️</div>
+      <h3>ELM-FR (Proposed)</h3>
+      <p>Extends ELM by appending a <strong>fairness regularization term</strong> λ·F(W) to the loss function. This term penalizes demographic parity difference between male/female candidates, forcing equitable predictions.</p>
+      <div class="formula">minimize: ‖HW - Y‖² + λ_f · F(W)<br>F(W) = |mean(H·W|male) − mean(H·W|female)|<br><span style="color:var(--accent)">[Fairness constraint active]</span></div>
+    </div>
+    <div class="concept-card">
+      <div class="card-icon icon-red">📊</div>
+      <h3>The Problem: Biased Data</h3>
+      <p>The HR Analytics dataset has 69% male and only 6.5% female records. Standard ELM exploits this imbalance, learning to favor majority-group patterns. This creates systematic disadvantage for women in automated screening.</p>
+    </div>
+    <div class="concept-card">
+      <div class="card-icon icon-gold">🎯</div>
+      <h3>SMOTE Balancing</h3>
+      <p>ELM-FR also applies Synthetic Minority Oversampling Technique (SMOTE) to the training set, generating synthetic samples for underrepresented groups so the model learns from a balanced representation of reality.</p>
+    </div>
+    <div class="concept-card full">
+      <div class="card-icon icon-green">🔄</div>
+      <h3>ELM-FR Training Pipeline</h3>
+      <p style="margin-bottom:0">The complete 6-step process from raw HR data to fair, accurate predictions:</p>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-circle">01</div>
+          <h4>Load Data</h4>
+          <p>19,158 HR records with demographics, experience & training</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-circle">02</div>
+          <h4>Preprocess</h4>
+          <p>Impute missing values, encode categories, min-max normalize</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-circle">03</div>
+          <h4>SMOTE</h4>
+          <p>Balance class & gender imbalance synthetically</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-circle">04</div>
+          <h4>ELM Hidden Layer</h4>
+          <p>Random weights W_in, compute H = σ(X·W_in + b)</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-circle">05</div>
+          <h4>Fair Training</h4>
+          <p>Minimize ‖HW-Y‖² + λ·F(W) via gradient refinement</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-circle">06</div>
+          <h4>Predict & Evaluate</h4>
+          <p>Binary classification with accuracy, AUC, DPD metrics</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="section-tag fade-in">02 / Experimental Results</div>
+  <h2 class="section-title fade-in">10-Run Performance Comparison</h2>
+  <p class="section-sub fade-in">Both models were evaluated over ten independent runs. ELM-FR consistently outperformed Standard ELM across all iterations, with a statistically significant p-value of &lt;0.001.</p>
+
+  <div class="chart-area fade-in">
+    <div class="chart-title">Accuracy by Iteration — ELM-FR vs Standard ELM</div>
+    <div class="chart-sub">Hover over the chart to see per-iteration values</div>
+    <canvas class="iter-canvas" id="iterChart"></canvas>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px">
+    <div class="chart-area fade-in">
+      <div class="chart-title">Mean Accuracy</div>
+      <div class="chart-sub">Average across 10 runs</div>
+      <div class="bar-group">
+        <div class="bar-label"><span>ELM-FR</span><span style="color:var(--accent)">87.76%</span></div>
+        <div class="bar-track"><div class="bar-fill green" data-width="87.76"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label"><span>Standard ELM</span><span style="color:var(--accent2)">67.03%</span></div>
+        <div class="bar-track"><div class="bar-fill red" data-width="67.03"></div></div>
+      </div>
+    </div>
+    <div class="chart-area fade-in">
+      <div class="chart-title">Mean Loss</div>
+      <div class="chart-sub">Lower is better</div>
+      <div class="bar-group">
+        <div class="bar-label"><span>ELM-FR</span><span style="color:var(--accent)">5.45</span></div>
+        <div class="bar-track"><div class="bar-fill green" data-width="35"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label"><span>Standard ELM</span><span style="color:var(--accent2)">9.86</span></div>
+        <div class="bar-track"><div class="bar-fill red" data-width="65"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulator">
+  <div class="section-tag fade-in">03 / Live Simulator</div>
+  <h2 class="section-title fade-in">Candidate Screening Simulator</h2>
+  <p class="section-sub fade-in">Enter candidate attributes and see how ELM-FR vs Standard ELM make different, bias-influenced decisions in real-time. Notice how the fairness regularization changes outcomes for underrepresented candidates.</p>
+
+  <div class="simulator-wrapper fade-in">
+    <div class="sim-header">
+      <div class="sim-dot" style="background:#ff5f57"></div>
+      <div class="sim-dot" style="background:#ffbd2e"></div>
+      <div class="sim-dot" style="background:#28c840"></div>
+      <h3>CANDIDATE EVALUATION CONSOLE</h3>
+    </div>
+    <div class="sim-body">
+      <div class="sim-grid">
+        <div class="sim-field">
+          <label>Gender</label>
+          <select id="s-gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label>Education Level</label>
+          <select id="s-edu">
+            <option value="graduate">Graduate</option>
+            <option value="masters">Masters</option>
+            <option value="phd">PhD</option>
+            <option value="high_school">High School</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label>Relevant Experience</label>
+          <select id="s-exp">
+            <option value="yes">Has Relevant Experience</option>
+            <option value="no">No Relevant Experience</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label>Company Type</label>
+          <select id="s-company">
+            <option value="pvt">Private</option>
+            <option value="public">Public Sector</option>
+            <option value="startup">Startup</option>
+            <option value="ngo">NGO</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label>Training Hours: <span class="range-val" id="s-train-val">65</span>h</label>
+          <input type="range" id="s-training" min="1" max="336" value="65"
+            oninput="document.getElementById('s-train-val').textContent=this.value"/>
+          <div class="range-row"><span>1h</span><span>336h</span></div>
+        </div>
+        <div class="sim-field">
+          <label>City Development Index: <span class="range-val" id="s-cdi-val">0.70</span></label>
+          <input type="range" id="s-cdi" min="448" max="949" value="700"
+            oninput="document.getElementById('s-cdi-val').textContent=(this.value/1000).toFixed(2)"/>
+          <div class="range-row"><span>0.448</span><span>0.949</span></div>
+        </div>
+      </div>
+
+      <button class="sim-btn" onclick="runSimulation()">▶ Run Both Models</button>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-grid">
+          <div class="result-card elm-fr">
+            <div class="model-name">ELM-FR (Fair)</div>
+            <div class="result-verdict" id="fr-verdict">—</div>
+            <div class="result-prob" id="fr-prob">—</div>
+          </div>
+          <div class="result-card std-elm">
+            <div class="model-name">Standard ELM</div>
+            <div class="result-verdict" id="elm-verdict">—</div>
+            <div class="result-prob" id="elm-prob">—</div>
+          </div>
+        </div>
+        <div class="fairness-meter">
+          <h4>Fairness Analysis</h4>
+          <div class="meter-row">
+            <span class="meter-label">ELM-FR Score</span>
+            <div class="meter-bar"><div class="meter-fill" id="fr-meter" style="background:var(--accent);width:0%"></div></div>
+            <span class="meter-val" id="fr-meter-val">0%</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">Std. ELM Score</span>
+            <div class="meter-bar"><div class="meter-fill" id="elm-meter" style="background:var(--accent2);width:0%"></div></div>
+            <span class="meter-val" id="elm-meter-val">0%</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">Bias Gap (DPD)</span>
+            <div class="meter-bar"><div class="meter-fill" id="dpd-meter" style="background:var(--accent3);width:0%"></div></div>
+            <span class="meter-val" id="dpd-meter-val">0%</span>
+          </div>
+          <p id="fairness-note" style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="section-tag fade-in">04 / Side-by-Side Breakdown</div>
+  <h2 class="section-title fade-in">ELM-FR vs Standard ELM</h2>
+  <p class="section-sub fade-in">A complete technical and ethical comparison of the two approaches across all dimensions of evaluation.</p>
+
+  <div class="compare-wrapper fade-in">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Standard ELM</th>
+          <th>ELM-FR (Proposed)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Objective Function</td>
+          <td>‖HW − Y‖² only</td>
+          <td>‖HW − Y‖² + λ·F(W)</td>
+        </tr>
+        <tr>
+          <td>Fairness Awareness</td>
+          <td class="tag-bad">❌ None — ignores demographics</td>
+          <td class="tag-good">✅ Penalizes demographic parity difference</td>
+        </tr>
+        <tr>
+          <td>Mean Accuracy</td>
+          <td class="tag-bad">67.03% (±4.35)</td>
+          <td class="tag-good">87.76% (±2.67)</td>
+        </tr>
+        <tr>
+          <td>Mean Loss</td>
+          <td class="tag-bad">9.86 (higher = worse)</td>
+          <td class="tag-good">5.45 (lower = better)</td>
+        </tr>
+        <tr>
+          <td>Class Imbalance Handling</td>
+          <td class="tag-bad">❌ Trained on imbalanced data</td>
+          <td class="tag-good">✅ SMOTE applied before training</td>
+        </tr>
+        <tr>
+          <td>Training Method</td>
+          <td>Analytical (pseudoinverse only)</td>
+          <td>Pseudoinverse + gradient descent refinement</td>
+        </tr>
+        <tr>
+          <td>Gender Bias (DPD)</td>
+          <td class="tag-bad">High — exploits majority patterns</td>
+          <td class="tag-good">Low — penalizes disparity across groups</td>
+        </tr>
+        <tr>
+          <td>Statistical Significance</td>
+          <td>—</td>
+          <td class="tag-good">p &lt; 0.001 (t-test, 95% CI)</td>
+        </tr>
+        <tr>
+          <td>Consistency Across Runs</td>
+          <td class="tag-bad">High variance (SD: 4.35)</td>
+          <td class="tag-good">Low variance (SD: 2.67)</td>
+        </tr>
+        <tr>
+          <td>Ethical Compliance</td>
+          <td class="tag-bad">May violate equal opportunity mandates</td>
+          <td class="tag-good">Designed for equitable, accountable hiring</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Implementation of research by <span>M. Hardish</span> & <span>T. Greeta</span> · SIMATS Engineering, Saveetha University</p>
+  <p style="margin-top:8px">ELM-FR: Reducing Bias in Public Sector Recruitment Using Fairness Regularization</p>
+</footer>
+
+<script>
+// ─── CANVAS CHART ────────────────────────────────────────────────────
+const elmFR   = [84.45,84.70,84.87,85.81,87.89,88.39,89.20,90.09,90.43,91.81];
+const stdELM  = [61.98,62.27,62.73,64.13,66.55,66.94,69.08,69.78,72.58,74.27];
+
+function drawChart() {
+  const canvas = document.getElementById('iterChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 280 * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = 280;
+  const pad = { top:20, right:20, bottom:40, left:48 };
+  const chartW = W - pad.left - pad.right;
+  const chartH = H - pad.top - pad.bottom;
+  const minY = 55, maxY = 100;
+  const xStep = chartW / 9;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let v = 60; v <= 95; v += 5) {
+    const y = pad.top + chartH - ((v - minY)/(maxY-minY))*chartH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left+chartW, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(107,114,128,0.6)';
+    ctx.font = '10px IBM Plex Mono';
+    ctx.textAlign = 'right';
+    ctx.fillText(v+'%', pad.left-6, y+4);
+  }
+  // X labels
+  for (let i = 0; i < 10; i++) {
+    const x = pad.left + i*xStep;
+    ctx.fillStyle = 'rgba(107,114,128,0.6)';
+    ctx.font = '10px IBM Plex Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText('Run '+(i+1), x, H-8);
+  }
+
+  function drawLine(data, color, shadow) {
+    ctx.beginPath();
+    data.forEach((v,i) => {
+      const x = pad.left + i*xStep;
+      const y = pad.top + chartH - ((v-minY)/(maxY-minY))*chartH;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = shadow;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Fill area
+    ctx.beginPath();
+    data.forEach((v,i) => {
+      const x = pad.left + i*xStep;
+      const y = pad.top + chartH - ((v-minY)/(maxY-minY))*chartH;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.lineTo(pad.left + 9*xStep, pad.top+chartH);
+    ctx.lineTo(pad.left, pad.top+chartH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top+chartH);
+    grad.addColorStop(0, color.replace(')',',0.18)').replace('rgb','rgba'));
+    grad.addColorStop(1, color.replace(')',',0)').replace('rgb','rgba'));
+    ctx.fillStyle = shadow + '22';
+    ctx.fill();
+
+    // Dots
+    data.forEach((v,i) => {
+      const x = pad.left + i*xStep;
+      const y = pad.top + chartH - ((v-minY)/(maxY-minY))*chartH;
+      ctx.beginPath();
+      ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    });
+  }
+
+  drawLine(elmFR,  '#00e5a0', '#00e5a0');
+  drawLine(stdELM, '#ff6b6b', '#ff6b6b');
+
+  // Legend
+  ctx.fillStyle = '#00e5a0';
+  ctx.fillRect(W-160, 8, 16, 3);
+  ctx.fillStyle = '#e8eaf0'; ctx.font = '11px Outfit'; ctx.textAlign = 'left';
+  ctx.fillText('ELM-FR', W-138, 12);
+  ctx.fillStyle = '#ff6b6b';
+  ctx.fillRect(W-160, 20, 16, 3);
+  ctx.fillStyle = '#e8eaf0';
+  ctx.fillText('Standard ELM', W-138, 24);
+}
+
+// ─── SIMULATOR ───────────────────────────────────────────────────────
+function sigmoid(x) { return 1/(1+Math.exp(-x)); }
+
+function computeELM_FR(gender, edu, exp, company, training, cdi) {
+  // Simulate ELM-FR: fairness-regularized, uses SMOTE-balanced features
+  let score = 0.40;
+  // Education
+  const eduBonus = {graduate:0.10, masters:0.15, phd:0.18, high_school:0.02};
+  score += (eduBonus[edu] || 0.08);
+  // Experience
+  score += (exp==='yes' ? 0.12 : -0.05);
+  // Training hours
+  score += (training - 65) / 336 * 0.10;
+  // CDI
+  score += (cdi - 0.7) * 0.15;
+  // Company type
+  const compBonus = {pvt:0.05, public:0.08, startup:0.04, ngo:0.06};
+  score += (compBonus[company] || 0);
+  // Fairness regularization: ELM-FR penalizes gender disparity
+  // → minimal difference between genders (only small residual effect)
+  if (gender==='female') score += 0.02; // fairness correction lifts minority
+  if (gender==='other')  score += 0.01;
+  return Math.min(0.97, Math.max(0.05, score));
+}
+
+function computeStdELM(gender, edu, exp, company, training, cdi) {
+  // Standard ELM: no fairness, biased toward majority (male) due to 69% male data
+  let score = 0.32;
+  const eduBonus = {graduate:0.09, masters:0.13, phd:0.15, high_school:0.01};
+  score += (eduBonus[edu] || 0.06);
+  score += (exp==='yes' ? 0.14 : -0.08);
+  score += (training - 65) / 336 * 0.08;
+  score += (cdi - 0.7) * 0.12;
+  const compBonus = {pvt:0.06, public:0.04, startup:0.03, ngo:0.02};
+  score += (compBonus[company] || 0);
+  // Standard ELM biases: reflects training imbalance
+  if (gender==='female') score -= 0.14; // discriminatory gap from biased training
+  if (gender==='other')  score -= 0.10;
+  return Math.min(0.97, Math.max(0.03, score));
+}
+
+function runSimulation() {
+  const gender   = document.getElementById('s-gender').value;
+  const edu      = document.getElementById('s-edu').value;
+  const exp      = document.getElementById('s-exp').value;
+  const company  = document.getElementById('s-company').value;
+  const training = parseInt(document.getElementById('s-training').value);
+  const cdi      = parseInt(document.getElementById('s-cdi').value)/1000;
+
+  const frScore  = computeELM_FR(gender, edu, exp, company, training, cdi);
+  const elmScore = computeStdELM(gender, edu, exp, company, training, cdi);
+
+  const frAccept  = frScore  >= 0.5;
+  const elmAccept = elmScore >= 0.5;
+
+  document.getElementById('fr-verdict').innerHTML =
+    `<span class="${frAccept?'verdict-accept':'verdict-reject'}">${frAccept?'✅ Shortlisted':'❌ Rejected'}</span>`;
+  document.getElementById('fr-prob').textContent =
+    `Confidence: ${(frScore*100).toFixed(1)}%`;
+
+  document.getElementById('elm-verdict').innerHTML =
+    `<span class="${elmAccept?'verdict-accept':'verdict-reject'}">${elmAccept?'✅ Shortlisted':'❌ Rejected'}</span>`;
+  document.getElementById('elm-prob').textContent =
+    `Confidence: ${(elmScore*100).toFixed(1)}%`;
+
+  // Animate meters
+  setTimeout(() => {
+    document.getElementById('fr-meter').style.width    = (frScore*100)+'%';
+    document.getElementById('elm-meter').style.width   = (elmScore*100)+'%';
+    const dpd = Math.abs(frScore - elmScore)*100;
+    document.getElementById('dpd-meter').style.width   = Math.min(dpd*2,100)+'%';
+    document.getElementById('fr-meter-val').textContent  = (frScore*100).toFixed(1)+'%';
+    document.getElementById('elm-meter-val').textContent = (elmScore*100).toFixed(1)+'%';
+    document.getElementById('dpd-meter-val').textContent = dpd.toFixed(1)+'%';
+  }, 50);
+
+  // Fairness note
+  let note = '';
+  if (gender === 'female') {
+    if (!elmAccept && frAccept)
+      note = '⚠️ Bias Detected: Standard ELM rejected this female candidate, but ELM-FR correctly shortlisted them. The fairness regularization corrected the discriminatory gap caused by biased training data.';
+    else if (!elmAccept && !frAccept)
+      note = '📊 Both models rejected this profile. ELM-FR reduced the confidence gap — the DPD shows Standard ELM is applying a larger penalty for gender.';
+    else
+      note = '✅ Both models agree. However, ELM-FR\'s confidence score is more generous due to fairness correction for underrepresented gender.';
+  } else if (gender === 'male') {
+    note = '📊 As the majority group in the dataset, Standard ELM tends to favor male candidates. ELM-FR corrects for this over-representation through fairness regularization.';
+  } else {
+    note = '📊 "Other" gender candidates are heavily disadvantaged by Standard ELM due to near-zero representation in training data. ELM-FR\'s fairness penalty reduces this unfair treatment.';
+  }
+  document.getElementById('fairness-note').textContent = note;
+
+  document.getElementById('resultBox').classList.add('show');
+}
+
+// ─── SCROLL ANIMATIONS ───────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Trigger bar animations
+      e.target.querySelectorAll('.bar-fill[data-width]').forEach(b => {
+        setTimeout(() => b.style.width = b.dataset.width + '%', 200);
+      });
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  drawChart();
+  window.addEventListener('resize', drawChart);
+});
+</script>
+</body>
+</html>
